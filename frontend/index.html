@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ColorAI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #0e0e0e;
+    color: white;
+    overflow-x: hidden;
+}
+
+.hero {
+    text-align: center;
+    padding: 80px 20px 40px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.hero p {
+    margin-top: 15px;
+    color: #aaa;
+    font-size: 18px;
+}
+
+.upload-section {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.upload-card {
+    background: linear-gradient(145deg, #1c1c1c, #141414);
+    padding: 40px;
+    border-radius: 25px;
+    width: 90%;
+    max-width: 900px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+    transition: 0.4s ease;
+}
+
+.upload-card:hover {
+    transform: translateY(-8px);
+}
+
+.upload-area {
+    border: 2px dashed #333;
+    padding: 40px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    background: #111;
+}
+
+.upload-area:hover {
+    border-color: #fff;
+    background: #1a1a1a;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.button {
+    margin-top: 25px;
+    padding: 14px 40px;
+    border-radius: 50px;
+    border: none;
+    background: white;
+    color: black;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.button:hover {
+    background: #ddd;
+    transform: scale(1.05);
+}
+
+.images {
+    margin-top: 50px;
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.image-box {
+    width: 400px;
+    position: relative;
+}
+
+.image-box img {
+    width: 100%;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+    transition: 0.4s;
+}
+
+.image-box img:hover {
+    transform: scale(1.03);
+}
+
+.label {
+    margin-bottom: 15px;
+    font-weight: 600;
+    color: #ccc;
+}
+
+.loader {
+    display: none;
+    margin-top: 25px;
+}
+
+.loader span {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-radius: 50%;
+    margin: 5px;
+    animation: bounce 0.6s infinite alternate;
+}
+
+.loader span:nth-child(2) { animation-delay: 0.2s; }
+.loader span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+    to { transform: translateY(-10px); }
+}
+
+footer {
+    margin-top: 80px;
+    text-align: center;
+    color: #555;
+    padding-bottom: 40px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hero">
+    <h1>Bring History Back to Life</h1>
+    <p>Upload a black & white photo and let AI transform it into color.</p>
+</div>
+
+<div class="upload-section">
+    <div class="upload-card">
+        <label class="upload-area">
+            Click to Upload Image
+            <input type="file" id="fileInput" accept="image/*">
+        </label>
+
+        <div style="text-align:center;">
+            <button class="button" onclick="uploadImage()">Colorize Now</button>
+        </div>
+
+        <div class="loader" id="loader">
+            <span></span><span></span><span></span>
+        </div>
+
+        <div class="images">
+            <div class="image-box">
+                <div class="label">Original</div>
+                <img id="beforeImage"/>
+            </div>
+
+            <div class="image-box">
+                <div class="label">Colorized</div>
+                <img id="result"/>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    © 2026 ColorAI. Built with FastAPI & AI.
+</footer>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const beforeImage = document.getElementById("beforeImage");
+const loader = document.getElementById("loader");
+
+fileInput.addEventListener("change", function() {
+    const file = this.files[0];
+    if (file) {
+        beforeImage.src = URL.createObjectURL(file);
+    }
+});
+    async function uploadImage() {
+    const file = fileInput.files[0];
+    if (!file) {
+        alert("Upload an image first.");
+        return;
+    }
+
+    loader.style.display = "block";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch("http://127.0.0.1:8000/colorize", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    document.getElementById("result").src =
+        "data:image/png;base64," + data.image;
+
+    loader.style.display = "none";
+}
+</script>
+
+</body>
+</html>
